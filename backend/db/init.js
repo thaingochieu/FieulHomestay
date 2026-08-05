@@ -91,6 +91,12 @@ export async function initDb() {
   const migrations = [
     'ALTER TABLE rooms ADD COLUMN images TEXT DEFAULT \'[]\'',
     'ALTER TABLE rooms ADD COLUMN amenities TEXT DEFAULT \'[]\'',
+    'ALTER TABLE rooms ADD COLUMN adults INTEGER DEFAULT 2',
+    'ALTER TABLE rooms ADD COLUMN children INTEGER DEFAULT 0',
+    'ALTER TABLE tours ADD COLUMN images TEXT DEFAULT \'[]\'',
+    'ALTER TABLE tours ADD COLUMN amenities TEXT DEFAULT \'[]\'',
+    'ALTER TABLE products ADD COLUMN images TEXT DEFAULT \'[]\'',
+    'ALTER TABLE orders ADD COLUMN customer_email TEXT',
   ];
   for (const sql of migrations) {
     try { await db.execute({ sql, args: [] }); } catch { /* column da ton tai */ }

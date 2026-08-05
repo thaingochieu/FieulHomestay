@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -8,7 +9,7 @@ import { upload as multerUpload, UPLOAD_DIR } from './middleware/upload.js';
 import { publicList as roomsPublicList, publicGet as roomsPublicGet, create as roomsCreate, update as roomsUpdate, deleteRoom as roomsDelete } from './routes/rooms.js';
 import { publicList as toursPublicList, publicGet as toursPublicGet, create as toursCreate, update as toursUpdate, deleteTour as toursDelete } from './routes/tours.js';
 import { publicList as productsPublicList, publicGet as productsPublicGet, create as productsCreate, update as productsUpdate, deleteProduct as productsDelete } from './routes/products.js';
-import { publicCreate as ordersPublicCreate, list as ordersList, get as ordersGet, updateStatus as ordersUpdateStatus } from './routes/orders.js';
+import { publicCreate as ordersPublicCreate, list as ordersList, get as ordersGet, updateStatus as ordersUpdateStatus, fullUpdate as ordersFullUpdate } from './routes/orders.js';
 import { publicMock as paymentsPublicMock, create as paymentsCreate } from './routes/payments.js';
 import requireAdmin from './middleware/requireAdmin.js';
 
@@ -54,6 +55,15 @@ app.use(express.json());
 // Apply DB initialization to all routes
 app.use(ensureDb);
 
+// Optional admin: set req._isAdmin if valid JWT present (non-blocking)
+const optionalAdmin = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (token) {
+    try { jwt.verify(token, process.env.JWT_SECRET || 'dev-secret'); req._isAdmin = true; } catch { req._isAdmin = false; }
+  }
+  next();
+};
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 
 // --- Auth routes (public) ---
@@ -66,7 +76,7 @@ app.get('/api/tours', toursPublicList);
 app.get('/api/tours/:id', toursPublicGet);
 app.get('/api/products', productsPublicList);
 app.get('/api/products/:id', productsPublicGet);
-app.post('/api/orders', ordersPublicCreate);
+app.post('/api/orders', optionalAdmin, ordersPublicCreate);
 app.post('/api/payments/mock/:orderId', paymentsPublicMock);
 
 // --- Protected routes (can requireAdmin) ---
@@ -85,6 +95,7 @@ app.delete('/api/products/:id', requireAdmin, productsDelete);
 app.get('/api/orders', requireAdmin, ordersList);
 app.get('/api/orders/:id', requireAdmin, ordersGet);
 app.put('/api/orders/:id/status', requireAdmin, ordersUpdateStatus);
+app.put('/api/orders/:id', requireAdmin, ordersFullUpdate);
 
 app.post('/api/payments', requireAdmin, paymentsCreate);
 

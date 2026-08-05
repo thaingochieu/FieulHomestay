@@ -16,7 +16,7 @@ import { DashboardPage } from "./pages/Dashboard";
 import { RoomList, RoomCreate, RoomEdit } from "./resources/rooms";
 import { TourList, TourCreate, TourEdit } from "./resources/tours";
 import { ProductList, ProductCreate, ProductEdit } from "./resources/products";
-import { OrderList, OrderShow } from "./resources/orders";
+import { OrderList, OrderShow, OrderCreate, OrderEdit } from "./resources/orders";
 
 const fieulTheme = {
   ...RefineThemes.Green,
@@ -74,6 +74,8 @@ export default function App() {
               {
                 name: "orders",
                 list: "/orders",
+                create: "/orders/create",
+                edit: "/orders/:id/edit",
                 show: "/orders/:id",
                 meta: { label: "Đơn hàng", icon: <ShoppingCartOutlined /> },
               },
@@ -112,6 +114,8 @@ export default function App() {
                 <Route path="/products/create" element={<ProductCreate />} />
                 <Route path="/products/:id/edit" element={<ProductEdit />} />
                 <Route path="/orders" element={<OrderList />} />
+                <Route path="/orders/create" element={<OrderCreate />} />
+                <Route path="/orders/:id/edit" element={<OrderEdit />} />
                 <Route path="/orders/:id" element={<OrderShow />} />
               </Route>
             </Routes>

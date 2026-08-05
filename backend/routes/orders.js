@@ -2,6 +2,8 @@ import express from 'express';
 import { dbAll, dbGet, dbRun } from '../db/client.js';
 import asyncHandler from '../middleware/asyncHandler.js';
 
+const ALLOWED_STATUSES = ['new', 'confirmed', 'checked_in', 'completed', 'cancelled'];
+
 async function generateCode() {
   let code;
   let exists = true;
@@ -14,24 +16,27 @@ async function generateCode() {
 }
 
 export const publicCreate = asyncHandler(async (req, res) => {
+  const isAdmin = !!req._isAdmin;
   const {
     type,
-    source = 'website',
     customer_name,
     customer_phone,
-    contact_channel = 'website',
+    customer_email,
+    contact_channel,
     date_from,
     date_to,
     guests,
     payment_method,
+    payment_status,
     internal_note,
     items,
   } = req.body;
 
+  const source = isAdmin ? (req.body.source || 'admin') : 'website';
+  const status = isAdmin ? (req.body.status || 'new') : 'new';
+
   if (!type || !customer_name || !customer_phone || !Array.isArray(items) || items.length === 0) {
-    return res.status(400).json({
-      error: 'Thiếu thông tin bắt buộc: loại đơn, tên khách, số điện thoại, danh sách sản phẩm/dịch vụ',
-    });
+    return res.status(400).json({ error: 'Thiếu thông tin bắt buộc: loại đơn, tên khách, số điện thoại, danh sách sản phẩm/dịch vụ' });
   }
 
   const total = items.reduce((sum, it) => sum + it.unit_price * (it.quantity || 1), 0);
@@ -39,18 +44,16 @@ export const publicCreate = asyncHandler(async (req, res) => {
 
   const orderInfo = await dbRun(`
     INSERT INTO orders
-      (code, type, source, customer_name, customer_phone, contact_channel, date_from, date_to, guests, payment_method, total_amount, internal_note)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+      (code, type, source, customer_name, customer_phone, customer_email, contact_channel, date_from, date_to, guests, payment_method, payment_status, status, total_amount, internal_note)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
   `, [
-    code, type, source, customer_name, customer_phone, contact_channel,
-    date_from || null, date_to || null, guests || null, payment_method || null, total, internal_note || null
+    code, type, source, customer_name, customer_phone, customer_email || null,
+    contact_channel || 'website', date_from || null, date_to || null,
+    guests || null, payment_method || null, payment_status || 'pending', status, total, internal_note || null
   ]);
   const orderId = orderInfo.lastInsertRowid;
 
-  const insertItemSql = `
-    INSERT INTO order_items (order_id, item_type, item_id, item_name, quantity, unit_price)
-    VALUES (?,?,?,?,?,?)
-  `;
+  const insertItemSql = `INSERT INTO order_items (order_id, item_type, item_id, item_name, quantity, unit_price) VALUES (?,?,?,?,?,?)`;
   for (const it of items) {
     await dbRun(insertItemSql, [orderId, it.item_type || type, it.item_id || null, it.item_name, it.quantity || 1, it.unit_price]);
   }
@@ -79,11 +82,54 @@ export const get = asyncHandler(async (req, res) => {
 
 export const updateStatus = asyncHandler(async (req, res) => {
   const { status } = req.body;
-  const allowed = ['new', 'confirmed', 'completed', 'cancelled'];
-  if (!allowed.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ' });
+  if (!ALLOWED_STATUSES.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ' });
   const existing = await dbGet('SELECT * FROM orders WHERE id = ?', [req.params.id]);
   if (!existing) return res.status(404).json({ error: 'Không tìm thấy đơn hàng' });
   await dbRun('UPDATE orders SET status = ? WHERE id = ?', [status, req.params.id]);
+  res.json({ ok: true });
+});
+
+export const fullUpdate = asyncHandler(async (req, res) => {
+  const existing = await dbGet('SELECT * FROM orders WHERE id = ?', [req.params.id]);
+  if (!existing) return res.status(404).json({ error: 'Không tìm thấy đơn hàng' });
+
+  const {
+    customer_name, customer_phone, customer_email, contact_channel,
+    date_from, date_to, guests, payment_method, payment_status,
+    status, total_amount, internal_note, items,
+  } = req.body;
+
+  if (status && !ALLOWED_STATUSES.includes(status)) return res.status(400).json({ error: 'Trạng thái không hợp lệ' });
+
+  await dbRun(`
+    UPDATE orders SET
+      customer_name=?, customer_phone=?, customer_email=?, contact_channel=?,
+      date_from=?, date_to=?, guests=?, payment_method=?, payment_status=?,
+      status=?, total_amount=?, internal_note=?
+    WHERE id=?
+  `, [
+    customer_name ?? existing.customer_name,
+    customer_phone ?? existing.customer_phone,
+    customer_email !== undefined ? customer_email : existing.customer_email,
+    contact_channel ?? existing.contact_channel,
+    date_from !== undefined ? date_from : existing.date_from,
+    date_to !== undefined ? date_to : existing.date_to,
+    guests !== undefined ? guests : existing.guests,
+    payment_method ?? existing.payment_method,
+    payment_status ?? existing.payment_status,
+    status ?? existing.status,
+    total_amount ?? existing.total_amount,
+    internal_note !== undefined ? internal_note : existing.internal_note,
+    req.params.id
+  ]);
+
+  if (Array.isArray(items)) {
+    await dbRun('DELETE FROM order_items WHERE order_id = ?', [req.params.id]);
+    for (const it of items) {
+      await dbRun(`INSERT INTO order_items (order_id, item_type, item_id, item_name, quantity, unit_price) VALUES (?,?,?,?,?,?)`,
+        [req.params.id, it.item_type, it.item_id || null, it.item_name, it.quantity || 1, it.unit_price]);
+    }
+  }
   res.json({ ok: true });
 });
 
@@ -92,5 +138,6 @@ router.post('/', publicCreate);
 router.get('/', list);
 router.get('/:id', get);
 router.put('/:id/status', updateStatus);
+router.put('/:id', fullUpdate);
 
 export default router;
