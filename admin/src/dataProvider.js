@@ -15,9 +15,8 @@ const httpClient = (url, options = {}) => {
 
   return fetch(url, { ...options, headers }).then((response) => {
     if (response.status === 401) {
-      localStorage.removeItem('token');
-      window.location.href = '/admin';
-      return Promise.reject(new Error('Unauthorized'));
+      // 401 duoc xu ly boi authProvider.checkError -> khong dung window.location de tranh reload loop
+      return Promise.reject({ status: 401 });
     }
     return response;
   });
