@@ -53,9 +53,12 @@ export const publicCreate = asyncHandler(async (req, res) => {
   ]);
   const orderId = orderInfo.lastInsertRowid;
 
-  const insertItemSql = `INSERT INTO order_items (order_id, item_type, item_id, item_name, quantity, unit_price) VALUES (?,?,?,?,?,?)`;
+  const PREFIX = { room: 'R', tour: 'T', product: 'P' };
+  const insertItemSql = `INSERT INTO order_items (order_id, item_type, item_id, item_name, item_code, quantity, unit_price) VALUES (?,?,?,?,?,?,?)`;
   for (const it of items) {
-    await dbRun(insertItemSql, [orderId, it.item_type || type, it.item_id || null, it.item_name, it.quantity || 1, it.unit_price]);
+    const typeKey = it.item_type || type;
+    const code = it.item_id ? `${PREFIX[typeKey] || 'X'}${String(it.item_id).padStart(3,'0')}` : null;
+    await dbRun(insertItemSql, [orderId, typeKey, it.item_id || null, it.item_name, code, it.quantity || 1, it.unit_price]);
   }
 
   const order = await dbGet('SELECT * FROM orders WHERE id = ?', [orderId]);
@@ -63,13 +66,30 @@ export const publicCreate = asyncHandler(async (req, res) => {
 });
 
 export const list = asyncHandler(async (req, res) => {
-  const { source, type, status } = req.query;
-  let sql = 'SELECT * FROM orders WHERE 1=1';
-  const params = [];
-  if (source) { sql += ' AND source = ?'; params.push(source); }
-  if (type) { sql += ' AND type = ?'; params.push(type); }
-  if (status) { sql += ' AND status = ?'; params.push(status); }
-  sql += ' ORDER BY created_at DESC';
+  const { source, type, status, q } = req.query;
+  let sql, params = [];
+
+  if (q) {
+    const like = `%${q}%`;
+    sql = `
+      SELECT o.* FROM orders o
+      LEFT JOIN order_items oi ON oi.order_id = o.id
+      WHERE (o.customer_name LIKE ? OR o.code LIKE ? OR o.customer_phone LIKE ?
+             OR oi.item_name LIKE ? OR oi.item_code LIKE ?)
+    `;
+    params = [like, like, like, like, like];
+    if (source) { sql += ' AND o.source = ?'; params.push(source); }
+    if (type) { sql += ' AND o.type = ?'; params.push(type); }
+    if (status) { sql += ' AND o.status = ?'; params.push(status); }
+    sql += ' GROUP BY o.id ORDER BY o.created_at DESC';
+  } else {
+    sql = 'SELECT * FROM orders WHERE 1=1';
+    if (source) { sql += ' AND source = ?'; params.push(source); }
+    if (type) { sql += ' AND type = ?'; params.push(type); }
+    if (status) { sql += ' AND status = ?'; params.push(status); }
+    sql += ' ORDER BY created_at DESC';
+  }
+
   res.json(await dbAll(sql, params));
 });
 
@@ -125,9 +145,11 @@ export const fullUpdate = asyncHandler(async (req, res) => {
 
   if (Array.isArray(items)) {
     await dbRun('DELETE FROM order_items WHERE order_id = ?', [req.params.id]);
+    const PREFIX = { room: 'R', tour: 'T', product: 'P' };
     for (const it of items) {
-      await dbRun(`INSERT INTO order_items (order_id, item_type, item_id, item_name, quantity, unit_price) VALUES (?,?,?,?,?,?)`,
-        [req.params.id, it.item_type, it.item_id || null, it.item_name, it.quantity || 1, it.unit_price]);
+      const code = it.item_id ? `${PREFIX[it.item_type] || 'X'}${String(it.item_id).padStart(3,'0')}` : null;
+      await dbRun(`INSERT INTO order_items (order_id, item_type, item_id, item_name, item_code, quantity, unit_price) VALUES (?,?,?,?,?,?,?)`,
+        [req.params.id, it.item_type, it.item_id || null, it.item_name, code, it.quantity || 1, it.unit_price]);
     }
   }
   res.json({ ok: true });

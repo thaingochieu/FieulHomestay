@@ -97,6 +97,7 @@ export async function initDb() {
     'ALTER TABLE tours ADD COLUMN amenities TEXT DEFAULT \'[]\'',
     'ALTER TABLE products ADD COLUMN images TEXT DEFAULT \'[]\'',
     'ALTER TABLE orders ADD COLUMN customer_email TEXT',
+    'ALTER TABLE order_items ADD COLUMN item_code TEXT',
   ];
   for (const sql of migrations) {
     try { await db.execute({ sql, args: [] }); } catch { /* column da ton tai */ }

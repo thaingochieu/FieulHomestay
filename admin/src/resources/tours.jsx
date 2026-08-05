@@ -2,7 +2,7 @@ import { useTable, useForm } from "@refinedev/antd";
 import { useNavigation } from "@refinedev/core";
 import {
   Table, Button, Form, Input, InputNumber, Switch, Card, Typography,
-  Image, Row, Col, Divider, Select,
+  Image, Tag, Row, Col, Divider, Select,
 } from "antd";
 import { EditOutlined, PlusOutlined, PictureOutlined } from "@ant-design/icons";
 import ImageManager from "../components/ImageManager";
@@ -16,7 +16,8 @@ export function TourList() {
   const { create, edit } = useNavigation();
 
   const columns = [
-    { title: "ID", dataIndex: "id", key: "id", width: 60 },
+    { title: "ID", dataIndex: "id", key: "id", width: 70,
+      render: (v) => <><Tag style={{ fontFamily: "monospace", marginRight: 2 }}>T{String(v).padStart(3,'0')}</Tag><span style={{color:'#aaa',fontSize:11}}>#{v}</span></> },
     {
       title: "Anh", key: "img", width: 80,
       render: (_, r) => {
