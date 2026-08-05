@@ -10,8 +10,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@refinedev/antd": "^6.0.3",
+    "@refinedev/core": "^5.0.12",
+    "@refinedev/react-router": "^2.0.4",
+    "antd": "^5.29.3",
     "react": "^19.2.8",
-    "react-admin": "^5.15.1",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.2"
   },

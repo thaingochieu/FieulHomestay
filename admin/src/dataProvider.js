@@ -1,137 +1,73 @@
-const httpClient = (url, options = {}) => {
-  // Chuẩn hóa headers thành instance của Headers để đảm bảo các phương thức set/has hoạt động đúng
-  const headers = new Headers(options.headers || {});
-  headers.set('Accept', 'application/json');
-  
-  // LUÔN đặt Content-Type là application/json nếu có body (POST/PUT)
-  if (options.body) {
-    headers.set('Content-Type', 'application/json');
-  }
-  
-  const token = localStorage.getItem('token');
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`);
-  }
+const getToken = () => localStorage.getItem("token");
 
-  return fetch(url, { ...options, headers }).then((response) => {
-    if (response.status === 401) {
-      // 401 duoc xu ly boi authProvider.checkError -> khong dung window.location de tranh reload loop
-      return Promise.reject({ status: 401 });
-    }
-    return response;
+async function apiCall(method, url, body) {
+  const headers = { "Content-Type": "application/json" };
+  const token = getToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+  const res = await fetch(url, {
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined,
   });
-};
+  if (res.status === 401) throw { status: 401, statusCode: 401 };
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error || "Lỗi server");
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : {};
+}
 
-const dataProvider = {
-  getList: async (resource, params) => {
-    const { page, perPage } = params.pagination;
-    const { field, order } = params.sort;
-    
-    let url = `/api/${resource}`;
-    const queryParams = new URLSearchParams();
-    
-    if (resource === 'orders' && params.filter) {
-      if (params.filter.source) queryParams.append('source', params.filter.source);
-      if (params.filter.type) queryParams.append('type', params.filter.type);
-      if (params.filter.status) queryParams.append('status', params.filter.status);
+export const dataProvider = {
+  getList: async ({ resource, filters, sorters, pagination }) => {
+    const params = new URLSearchParams();
+    if (filters) {
+      filters.forEach(f => { if (f.value) params.append(f.field, f.value); });
     }
-    
-    if (queryParams.toString()) {
-      url += `?${queryParams.toString()}`;
-    }
-
-    const response = await httpClient(url);
-    const json = await response.json();
-    
-    let data = Array.isArray(json) ? json : (json.data || []);
-    
-    // Client-side sorting
-    if (field && order) {
-      data.sort((a, b) => {
-        if (a[field] < b[field]) return order === 'ASC' ? -1 : 1;
-        if (a[field] > b[field]) return order === 'ASC' ? 1 : -1;
+    const query = params.toString() ? `?${params.toString()}` : "";
+    const data = await apiCall("GET", `/api/${resource}${query}`);
+    const list = Array.isArray(data) ? data : (data.data || []);
+    // Client-side sort
+    if (sorters?.length) {
+      const { field, order } = sorters[0];
+      list.sort((a, b) => {
+        if (a[field] < b[field]) return order === "asc" ? -1 : 1;
+        if (a[field] > b[field]) return order === "asc" ? 1 : -1;
         return 0;
       });
     }
-
-    // Client-side pagination
-    const total = data.length;
-    const start = (page - 1) * perPage;
-    const end = start + perPage;
-    const paginatedData = data.slice(start, end);
-
-    return { data: paginatedData, total };
+    // Client-side paginate
+    const { current = 1, pageSize = 20 } = pagination || {};
+    const start = (current - 1) * pageSize;
+    return { data: list.slice(start, start + pageSize), total: list.length };
   },
-
-  getOne: async (resource, params) => {
-    const response = await httpClient(`/api/${resource}/${params.id}`);
-    const json = await response.json();
-    return { data: json };
+  getOne: async ({ resource, id }) => {
+    const data = await apiCall("GET", `/api/${resource}/${id}`);
+    return { data };
   },
-
-  getMany: async (resource, params) => {
-    const response = await httpClient(`/api/${resource}`);
-    const json = await response.json();
-    const data = Array.isArray(json) ? json : (json.data || []);
-    const filtered = data.filter(item => params.ids.includes(item.id));
-    return { data: filtered };
+  getMany: async ({ resource, ids }) => {
+    const data = await apiCall("GET", `/api/${resource}`);
+    const list = Array.isArray(data) ? data : (data.data || []);
+    return { data: list.filter(item => ids.includes(item.id)) };
   },
-
-  getManyReference: async (resource, params) => {
-    const response = await httpClient(`/api/${resource}`);
-    const json = await response.json();
-    const data = Array.isArray(json) ? json : (json.data || []);
-    const filtered = data.filter(item => item[params.target] === params.id);
-    return { data: filtered, total: filtered.length };
+  create: async ({ resource, variables }) => {
+    const data = await apiCall("POST", `/api/${resource}`, variables);
+    return { data: { ...variables, ...data } };
   },
-
-  update: async (resource, params) => {
-    const response = await httpClient(`/api/${resource}/${params.id}`, {
-      method: 'PUT',
-      body: JSON.stringify(params.data),
-    });
-    const json = await response.json();
-    return { data: { ...params.data, id: params.id } };
+  update: async ({ resource, id, variables }) => {
+    await apiCall("PUT", `/api/${resource}/${id}`, variables);
+    return { data: { id, ...variables } };
   },
-
-  updateMany: async (resource, params) => {
-    const results = await Promise.all(
-      params.ids.map(id =>
-        httpClient(`/api/${resource}/${id}`, {
-          method: 'PUT',
-          body: JSON.stringify(params.data),
-        }).then(() => id)
-      )
-    );
-    return { data: results };
+  updateOne: async ({ resource, id, variables }) => {
+    await apiCall("PUT", `/api/${resource}/${id}`, variables);
+    return { data: { id, ...variables } };
   },
-
-  create: async (resource, params) => {
-    const response = await httpClient(`/api/${resource}`, {
-      method: 'POST',
-      body: JSON.stringify(params.data),
-    });
-    const json = await response.json();
-    return { data: { ...params.data, id: json.id || json.id } };
+  deleteOne: async ({ resource, id }) => {
+    await apiCall("DELETE", `/api/${resource}/${id}`);
+    return { data: { id } };
   },
-
-  delete: async (resource, params) => {
-    await httpClient(`/api/${resource}/${params.id}`, {
-      method: 'DELETE',
-    });
-    return { data: params.previousData };
-  },
-
-  deleteMany: async (resource, params) => {
-    await Promise.all(
-      params.ids.map(id =>
-        httpClient(`/api/${resource}/${id}`, {
-          method: 'DELETE',
-        })
-      )
-    );
-    return { data: params.ids };
+  custom: async ({ url, method, payload }) => {
+    const data = await apiCall(method?.toUpperCase() || "GET", url, payload);
+    return { data };
   },
 };
-
-export default dataProvider;

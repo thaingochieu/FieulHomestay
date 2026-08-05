@@ -1,65 +1,51 @@
-const authProvider = {
+export const authProvider = {
   login: async ({ username, password }) => {
-    const request = new Request('/api/admin/login', {
-      method: 'POST',
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ username, password }),
-      headers: new Headers({ 'Content-Type': 'application/json' }),
     });
-    const response = await fetch(request);
-    if (response.status < 200 || response.status >= 300) {
-      throw new Error((await response.json()).error || 'Đăng nhập thất bại');
+    if (!res.ok) {
+      const err = await res.json();
+      return { success: false, error: { name: "Đăng nhập thất bại", message: err.error || "Sai tên đăng nhập hoặc mật khẩu" } };
     }
-    const { token, name } = await response.json();
-    localStorage.setItem('token', token);
-    localStorage.setItem('name', name);
-    return Promise.resolve();
+    const { token, name } = await res.json();
+    localStorage.setItem("token", token);
+    localStorage.setItem("name", name);
+    return { success: true, redirectTo: "/" };
   },
-  checkAuth: async () => {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      return Promise.reject();
-    }
-    // Chi verify token khi co network tot - neu loi mang hoac server cold start
-    // thi giu nguyen session, khong logout nguoi dung
+  logout: async () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("name");
+    return { success: true, redirectTo: "/login" };
+  },
+  check: async () => {
+    const token = localStorage.getItem("token");
+    if (!token) return { authenticated: false, redirectTo: "/login" };
     try {
-      const response = await fetch('/api/admin/me', {
-        headers: new Headers({
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        }),
+      const res = await fetch("/api/admin/me", {
+        headers: { Authorization: `Bearer ${token}` },
       });
-      // Chi logout khi server xac nhan ro rang la token sai (401)
-      if (response.status === 401) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('name');
-        return Promise.reject();
+      if (res.status === 401) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("name");
+        return { authenticated: false, redirectTo: "/login" };
       }
-      // Cac loi khac (5xx, network, cold start...) -> giu session, khong logout
-      return Promise.resolve();
+      return { authenticated: true };
     } catch {
-      // Loi mang (timeout, serverless cold start...) -> giu session
-      return Promise.resolve();
+      // Loi mang / cold start -> giu session
+      return { authenticated: true };
     }
   },
-  checkError: (error) => {
-    const status = error.status;
-    if (status === 401 || status === 403) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('name');
-      return Promise.reject();
+  onError: async (error) => {
+    if (error?.status === 401 || error?.statusCode === 401) {
+      localStorage.removeItem("token");
+      return { logout: true, redirectTo: "/login" };
     }
-    return Promise.resolve();
+    return { error };
   },
-  getPermissions: () => Promise.resolve(),
   getIdentity: async () => {
-    const name = localStorage.getItem('name');
-    return { id: 'admin', fullName: name || 'Quan tri vien' };
-  },
-  logout: () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('name');
-    return Promise.resolve();
+    const name = localStorage.getItem("name");
+    return { id: "admin", name: name || "Quản trị viên", avatar: "https://api.dicebear.com/7.x/initials/svg?seed=Admin" };
   },
 };
-
-export default authProvider;
