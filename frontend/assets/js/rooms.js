@@ -1,4 +1,4 @@
-// Trang danh sach phong.
+// Trang danh sách Room.
 
 function readQuerySearchDefaults() {
   const params = new URLSearchParams(location.search);

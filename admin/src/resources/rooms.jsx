@@ -29,18 +29,18 @@ export function RoomList() {
             </div>;
       },
     },
-    { title: "Ten phong", dataIndex: "name", key: "name", render: v => <b>{v}</b> },
+    { title: "Ten Room", dataIndex: "name", key: "name", render: v => <b>{v}</b> },
     { title: "Gia", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " d" },
-    { title: "Suc chua", dataIndex: "capacity", key: "capacity" },
-    { title: "Hien thi", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
+    { title: "sức chứa", dataIndex: "capacity", key: "capacity" },
+    { title: "Show", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
     { title: "", key: "actions", render: (_, r) =>
-        <Button size="small" icon={<EditOutlined />} onClick={() => edit("rooms", r.id)}>Sua</Button> },
+        <Button size="small" icon={<EditOutlined />} onClick={() => edit("rooms", r.id)}>Edit</Button> },
   ];
 
   return (
     <Card
-      title={<Title level={4} style={{ margin: 0 }}>Quan ly phong</Title>}
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("rooms")} style={{ background: "#3B6047" }}>Them phong</Button>}
+      title={<Title level={4} style={{ margin: 0 }}>Quan ly Room</Title>}
+      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("rooms")} style={{ background: "#3B6047" }}>Add Room</Button>}
     >
       <Table {...tableProps} columns={columns} rowKey="id" size="middle" />
     </Card>
@@ -50,10 +50,10 @@ export function RoomList() {
 function RoomFormFields() {
   return (
     <>
-      <Divider orientation="left">Thong tin co ban</Divider>
+      <Divider orientation="left">thông tin co ban</Divider>
       <Row gutter={16}>
         <Col xs={24} md={14}>
-          <Form.Item label="Ten phong" name="name" rules={[{ required: true }]}>
+          <Form.Item label="Ten Room" name="name" rules={[{ required: true }]}>
             <Input placeholder="Vd: Nha San Cham" />
           </Form.Item>
         </Col>
@@ -80,7 +80,7 @@ function RoomFormFields() {
           </Form.Item>
         </Col>
         <Col xs={24} md={6}>
-          <Form.Item label="Hien thi tren web" name="is_visible" valuePropName="checked">
+          <Form.Item label="Show tren web" name="is_visible" valuePropName="checked">
             <Switch />
           </Form.Item>
         </Col>
@@ -89,13 +89,13 @@ function RoomFormFields() {
       <Form.Item name="images">
         <ImageManager />
       </Form.Item>
-      <Divider orientation="left">Tien ich</Divider>
+      <Divider orientation="left">tiện ích</Divider>
       <Form.Item name="amenities">
-        <Select mode="tags" style={{ width: "100%" }} placeholder="Go tien ich roi Enter (WiFi, Dieu hoa, View ruong...)" tokenSeparators={[","]} />
+        <Select mode="tags" style={{ width: "100%" }} placeholder="Go tiện ích roi Enter (WiFi, Dieu hoa, View ruong...)" tokenSeparators={[","]} />
       </Form.Item>
-      <Divider orientation="left">Mo ta chi tiet</Divider>
+      <Divider orientation="left">Open ta chi tiết</Divider>
       <Form.Item name="description">
-        <HtmlEditor placeholder="Viet mo ta phong..." />
+        <HtmlEditor placeholder="Viet Open ta Room..." />
       </Form.Item>
     </>
   );
@@ -104,10 +104,10 @@ function RoomFormFields() {
 export function RoomCreate() {
   const { formProps, saveButtonProps } = useForm({ resource: "rooms", action: "create" });
   return (
-    <Card title="Them phong moi">
+    <Card title="Add Room moi">
       <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [], adults: 2, children: 0 }}>
         <RoomFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu phong</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save Room</Button>
       </Form>
     </Card>
   );
@@ -116,10 +116,10 @@ export function RoomCreate() {
 export function RoomEdit() {
   const { formProps, saveButtonProps } = useForm({ resource: "rooms", action: "edit" });
   return (
-    <Card title="Chinh sua phong">
+    <Card title="Chinh Edit Room">
       <Form {...formProps} layout="vertical">
         <RoomFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu thay doi</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save thay doi</Button>
       </Form>
     </Card>
   );

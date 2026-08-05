@@ -1,4 +1,4 @@
-// Gio hang dac san - luu o localStorage, dung chung cho moi trang.
+// Specialty cart - stored in localStorage, used across all pages.
 const CART_KEY = 'fieul_cart';
 
 function getCart() {

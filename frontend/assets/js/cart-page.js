@@ -1,4 +1,4 @@
-// Trang gio hang & thanh toan.
+// Trang giỏ hàng & thanh toán.
 
 function renderCartPage() {
   const cart = getCart();

@@ -11,10 +11,10 @@ const { Title, Text } = Typography;
 
 const STATUS_MAP = {
   new:        { color: "blue",    label: "Moi" },
-  confirmed:  { color: "orange",  label: "Da xac nhan" },
+  confirmed:  { color: "orange",  label: "Da xác nhận" },
   checked_in: { color: "purple",  label: "Dang su dung" },
   completed:  { color: "green",   label: "Hoan thanh" },
-  cancelled:  { color: "red",     label: "Da huy" },
+  cancelled:  { color: "red",     label: "đã hủy" },
 };
 
 const PAYMENT_STATUS_MAP = {
@@ -23,7 +23,7 @@ const PAYMENT_STATUS_MAP = {
   refunded: { color: "orange",  label: "Hoan tien" },
 };
 
-const TYPE_MAP = { room: "Phong o", tour: "Tour", product: "Dac san" };
+const TYPE_MAP = { room: "Room o", Tour: "Tour", product: "đặc sản" };
 
 const apiUpdateStatus = async (orderId, status) => {
   const token = localStorage.getItem("token");
@@ -67,24 +67,24 @@ export function OrderList() {
   const handleInlineStatus = async (record, newStatus, e) => {
     e?.stopPropagation();
     const ok = await apiUpdateStatus(record.id, newStatus);
-    if (ok) { message.success("Cap nhat thanh cong"); tableQueryResult.refetch(); }
-    else message.error("Cap nhat that bai");
+    if (ok) { message.success("cập nhật thành công"); tableQueryResult.refetch(); }
+    else message.error("cập nhật thất bại");
   };
 
   const columns = [
     {
-      title: "Ma don", dataIndex: "code", key: "code", sorter: true,
+      title: "mã đơn", dataIndex: "code", key: "code", sorter: true,
       render: (v, r) => (
         <a style={{ fontFamily: "monospace", fontWeight: 700, color: "#3B6047" }}
           onClick={e => { e.stopPropagation(); show("orders", r.id); }}>{v}</a>
       ),
     },
     { title: "Loai", dataIndex: "type", key: "type", width: 90, render: v => TYPE_MAP[v] || v },
-    { title: "Khach hang", dataIndex: "customer_name", key: "customer_name", sorter: true },
+    { title: "khách hàng", dataIndex: "customer_name", key: "customer_name", sorter: true },
     { title: "SDT", dataIndex: "customer_phone", key: "customer_phone" },
-    { title: "Ngay den", dataIndex: "date_from", key: "date_from", sorter: true, width: 110 },
+    { title: "Day den", dataIndex: "date_from", key: "date_from", sorter: true, width: 110 },
     {
-      title: "Trang thai", key: "status", width: 155,
+      title: "trạng thái", key: "status", width: 155,
       render: (_, r) => (
         <Select
           value={r.status} size="small" style={{ width: 148 }}
@@ -100,7 +100,7 @@ export function OrderList() {
       ),
     },
     {
-      title: "Thanh toan", dataIndex: "payment_status", key: "payment_status", width: 110,
+      title: "thanh toán", dataIndex: "payment_status", key: "payment_status", width: 110,
       render: v => { const s = PAYMENT_STATUS_MAP[v] || {}; return <Tag color={s.color}>{s.label || v}</Tag>; },
     },
     {
@@ -118,19 +118,19 @@ export function OrderList() {
 
   return (
     <Card
-      title={<Title level={4} style={{ margin: 0 }}>Don hang</Title>}
+      title={<Title level={4} style={{ margin: 0 }}>đơn hàng</Title>}
       extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("orders")} style={{ background: "#3B6047" }}>Tao don thu cong</Button>}
     >
       <Space style={{ marginBottom: 12, flexWrap: "wrap" }}>
         <Input.Search
-          placeholder="Tim theo ten khach, SDT, ma don, san pham..."
+          placeholder="Tim theo ten khach, SDT, mã đơn, Products..."
           value={search}
           onChange={e => handleSearch(e.target.value)}
           onSearch={handleSearch}
           style={{ width: 340 }}
           allowClear
         />
-        <Select allowClear placeholder="Loc trang thai" style={{ width: 155 }} onChange={handleStatusFilter}>
+        <Select allowClear placeholder="Filter trạng thái" style={{ width: 155 }} onChange={handleStatusFilter}>
           {Object.entries(STATUS_MAP).map(([v, { label, color }]) => (
             <Select.Option key={v} value={v}><Tag color={color}>{label}</Tag></Select.Option>
           ))}
@@ -166,7 +166,7 @@ export function OrderShow() {
   const applyStatus = async () => {
     setSaving(true);
     const ok = await apiUpdateStatus(order.id, statusVal);
-    if (ok) message.success("Cap nhat thanh cong"); else message.error("That bai");
+    if (ok) message.success("cập nhật thành công"); else message.error("thất bại");
     setSaving(false);
   };
 
@@ -178,12 +178,12 @@ export function OrderShow() {
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
       body: JSON.stringify({ payment_status: payStatusVal }),
     });
-    if (res.ok) message.success("Cap nhat thanh cong"); else message.error("That bai");
+    if (res.ok) message.success("cập nhật thành công"); else message.error("thất bại");
     setSaving(false);
   };
 
-  if (query?.isLoading) return <Card><Text type="secondary">Dang tai...</Text></Card>;
-  if (!order) return <Card><Text type="danger">Khong tim thay don hang</Text></Card>;
+  if (query?.isLoading) return <Card><Text type="secondary">đang tải...</Text></Card>;
+  if (!order) return <Card><Text type="danger">không tìm thấy đơn hàng</Text></Card>;
 
   const s = STATUS_MAP[order.status] || {};
 
@@ -192,54 +192,54 @@ export function OrderShow() {
       title={
         <Space>
           <Button icon={<ArrowLeftOutlined />} size="small" onClick={() => list("orders")} />
-          <span>Chi tiet <b style={{ fontFamily: "monospace" }}>{order.code}</b></span>
+          <span>chi tiết <b style={{ fontFamily: "monospace" }}>{order.code}</b></span>
           <Tag color={s.color}>{s.label || order.status}</Tag>
         </Space>
       }
-      extra={<Button icon={<EditOutlined />} onClick={() => edit("orders", order.id)}>Chinh sua</Button>}
+      extra={<Button icon={<EditOutlined />} onClick={() => edit("orders", order.id)}>Chinh Edit</Button>}
     >
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col xs={24} md={12}>
-          <Card size="small" title="Trang thai don hang">
+          <Card size="small" title="trạng thái đơn hàng">
             <Space>
               <Select value={statusVal} onChange={setStatusVal} style={{ width: 185 }}>
                 {Object.entries(STATUS_MAP).map(([v, { label, color }]) => (
                   <Select.Option key={v} value={v}><Tag color={color}>{label}</Tag></Select.Option>
                 ))}
               </Select>
-              <Button type="primary" size="small" loading={saving} onClick={applyStatus} style={{ background: "#3B6047" }}>Luu</Button>
+              <Button type="primary" size="small" loading={saving} onClick={applyStatus} style={{ background: "#3B6047" }}>Save</Button>
             </Space>
           </Card>
         </Col>
         <Col xs={24} md={12}>
-          <Card size="small" title="Trang thai thanh toan">
+          <Card size="small" title="trạng thái thanh toán">
             <Space>
               <Select value={payStatusVal} onChange={setPayStatusVal} style={{ width: 185 }}>
                 {Object.entries(PAYMENT_STATUS_MAP).map(([v, { label, color }]) => (
                   <Select.Option key={v} value={v}><Tag color={color}>{label}</Tag></Select.Option>
                 ))}
               </Select>
-              <Button type="primary" size="small" loading={saving} onClick={applyPayStatus} style={{ background: "#3B6047" }}>Luu</Button>
+              <Button type="primary" size="small" loading={saving} onClick={applyPayStatus} style={{ background: "#3B6047" }}>Save</Button>
             </Space>
           </Card>
         </Col>
       </Row>
 
       <Descriptions bordered size="small" column={{ xs: 1, md: 2 }} style={{ marginBottom: 16 }}>
-        <Descriptions.Item label="Loai don">{TYPE_MAP[order.type] || order.type}</Descriptions.Item>
-        <Descriptions.Item label="Nguon">{order.source}</Descriptions.Item>
-        <Descriptions.Item label="Khach hang">{order.customer_name}</Descriptions.Item>
+        <Descriptions.Item label="loại đơn">{TYPE_MAP[order.type] || order.type}</Descriptions.Item>
+        <Descriptions.Item label="nguồn">{order.source}</Descriptions.Item>
+        <Descriptions.Item label="khách hàng">{order.customer_name}</Descriptions.Item>
         <Descriptions.Item label="SDT">{order.customer_phone}</Descriptions.Item>
         {order.customer_email && <Descriptions.Item label="Email">{order.customer_email}</Descriptions.Item>}
         <Descriptions.Item label="Kenh">{order.contact_channel}</Descriptions.Item>
-        {order.date_from && <Descriptions.Item label="Ngay den">{order.date_from}</Descriptions.Item>}
-        {order.date_to && <Descriptions.Item label="Ngay di">{order.date_to}</Descriptions.Item>}
+        {order.date_from && <Descriptions.Item label="Day den">{order.date_from}</Descriptions.Item>}
+        {order.date_to && <Descriptions.Item label="Day di">{order.date_to}</Descriptions.Item>}
         {order.guests && <Descriptions.Item label="Khach">{order.guests}</Descriptions.Item>}
         <Descriptions.Item label="PTTT">{order.payment_method || "—"}</Descriptions.Item>
         <Descriptions.Item label="Tao luc">{order.created_at}</Descriptions.Item>
       </Descriptions>
 
-      <Title level={5}>Danh sach dich vu / san pham</Title>
+      <Title level={5}>danh sách dịch vụ / Products</Title>
       <Table
         dataSource={items} rowKey="id" size="small" pagination={false}
         columns={[
@@ -250,19 +250,19 @@ export function OrderShow() {
           { title: "SL", dataIndex: "quantity", key: "quantity", width: 50 },
           { title: "Don gia", dataIndex: "unit_price", key: "unit_price",
             render: v => v?.toLocaleString("vi-VN") + " d" },
-          { title: "Thanh tien", key: "sub",
+          { title: "thành tiền", key: "sub",
             render: (_, r) => (r.unit_price * r.quantity).toLocaleString("vi-VN") + " d" },
         ]}
         summary={() => (
           <Table.Summary.Row>
-            <Table.Summary.Cell index={0} colSpan={5} align="right"><b>Tong cong:</b></Table.Summary.Cell>
+            <Table.Summary.Cell index={0} colSpan={5} align="right"><b>tổng cộng:</b></Table.Summary.Cell>
             <Table.Summary.Cell index={1}><b>{order.total_amount?.toLocaleString("vi-VN")} d</b></Table.Summary.Cell>
           </Table.Summary.Row>
         )}
       />
 
       {order.internal_note && (
-        <Card size="small" title="Ghi chu noi bo" style={{ marginTop: 16, background: "#fffbe6", border: "1px solid #ffe58f" }}>
+        <Card size="small" title="ghi chú noi bo" style={{ marginTop: 16, background: "#fffbe6", border: "1px solid #ffe58f" }}>
           {order.internal_note}
         </Card>
       )}
@@ -275,7 +275,7 @@ function ItemSelector({ type, value, onChange, onSelect }) {
   const [items, setItems] = useState([]);
   useEffect(() => {
     if (!type) return;
-    const ep = type === "room" ? "/api/rooms" : type === "tour" ? "/api/tours" : "/api/products";
+    const ep = type === "room" ? "/api/rooms" : type === "Tour" ? "/api/tours" : "/api/products";
     fetch(ep).then(r => r.json()).then(setItems).catch(() => {});
   }, [type]);
 
@@ -311,21 +311,21 @@ export function OrderCreate() {
   };
 
   return (
-    <Card title="Tao don hang thu cong">
+    <Card title="Tao đơn hàng thu cong">
       <Form {...formProps} onFinish={onFinish} layout="vertical" initialValues={{ status: "new", payment_status: "pending", quantity: 1 }}>
-        <Divider orientation="left">Dich vu / San pham</Divider>
+        <Divider orientation="left">dịch vụ / Products</Divider>
         <Row gutter={16}>
           <Col xs={24} md={8}>
             <Form.Item label="Loai" name="type" rules={[{ required: true }]}>
               <Select onChange={handleTypeChange} placeholder="Chon loai">
-                <Select.Option value="room">Phong o</Select.Option>
-                <Select.Option value="tour">Tour</Select.Option>
-                <Select.Option value="product">Dac san</Select.Option>
+                <Select.Option value="room">Room o</Select.Option>
+                <Select.Option value="Tour">Tour</Select.Option>
+                <Select.Option value="product">đặc sản</Select.Option>
               </Select>
             </Form.Item>
           </Col>
           <Col xs={24} md={10}>
-            <Form.Item label="Chon san pham" name="item_id">
+            <Form.Item label="Chon Products" name="item_id">
               <ItemSelector type={orderType}
                 onSelect={(id, price, name) => form.setFieldsValue({ item_name: name, unit_price: price })} />
             </Form.Item>
@@ -341,7 +341,7 @@ export function OrderCreate() {
         </Row>
         <Form.Item name="item_name" hidden><Input /></Form.Item>
 
-        <Divider orientation="left">Thong tin khach hang</Divider>
+        <Divider orientation="left">thông tin khách hàng</Divider>
         <Row gutter={16}>
           <Col xs={24} md={8}><Form.Item label="Ten khach" name="customer_name" rules={[{ required: true }]}><Input /></Form.Item></Col>
           <Col xs={24} md={8}><Form.Item label="SDT" name="customer_phone" rules={[{ required: true }]}><Input /></Form.Item></Col>
@@ -349,9 +349,9 @@ export function OrderCreate() {
         </Row>
         <Row gutter={16}>
           <Col xs={24} md={6}>
-            <Form.Item label="Kenh lien he" name="contact_channel">
+            <Form.Item label="Kenh liên hệ" name="contact_channel">
               <Select placeholder="Chon kenh">
-                <Select.Option value="phone">Dien thoai</Select.Option>
+                <Select.Option value="phone">điện thoại</Select.Option>
                 <Select.Option value="zalo">Zalo</Select.Option>
                 <Select.Option value="facebook">Facebook</Select.Option>
                 <Select.Option value="website">Website</Select.Option>
@@ -359,23 +359,23 @@ export function OrderCreate() {
               </Select>
             </Form.Item>
           </Col>
-          <Col xs={12} md={4}><Form.Item label="Ngay den" name="date_from"><Input type="date" /></Form.Item></Col>
-          <Col xs={12} md={4}><Form.Item label="Ngay di" name="date_to"><Input type="date" /></Form.Item></Col>
+          <Col xs={12} md={4}><Form.Item label="Day den" name="date_from"><Input type="date" /></Form.Item></Col>
+          <Col xs={12} md={4}><Form.Item label="Day di" name="date_to"><Input type="date" /></Form.Item></Col>
           <Col xs={12} md={4}><Form.Item label="So khach" name="guests"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
         </Row>
 
-        <Divider orientation="left">Thanh toan</Divider>
+        <Divider orientation="left">thanh toán</Divider>
         <Row gutter={16}>
           <Col xs={24} md={6}>
-            <Form.Item label="Phuong thuc TT" name="payment_method">
+            <Form.Item label="phương thức TT" name="payment_method">
               <Select placeholder="Chon">
-                <Select.Option value="cash">Tien mat</Select.Option>
-                <Select.Option value="bank_transfer">Chuyen khoan</Select.Option>
+                <Select.Option value="cash">tiền mặt</Select.Option>
+                <Select.Option value="bank_transfer">chuyển khoản</Select.Option>
               </Select>
             </Form.Item>
           </Col>
           <Col xs={24} md={6}>
-            <Form.Item label="TT thanh toan" name="payment_status">
+            <Form.Item label="TT thanh toán" name="payment_status">
               <Select>
                 <Select.Option value="pending">Chua TT</Select.Option>
                 <Select.Option value="paid">Da TT</Select.Option>
@@ -383,7 +383,7 @@ export function OrderCreate() {
             </Form.Item>
           </Col>
           <Col xs={24} md={6}>
-            <Form.Item label="Trang thai don" name="status">
+            <Form.Item label="trạng thái don" name="status">
               <Select>
                 {Object.entries(STATUS_MAP).map(([v, { label }]) => (
                   <Select.Option key={v} value={v}>{label}</Select.Option>
@@ -392,10 +392,10 @@ export function OrderCreate() {
             </Form.Item>
           </Col>
         </Row>
-        <Form.Item label="Ghi chu noi bo" name="internal_note">
+        <Form.Item label="ghi chú noi bo" name="internal_note">
           <Input.TextArea rows={3} />
         </Form.Item>
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Tao don hang</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Tao đơn hàng</Button>
       </Form>
     </Card>
   );
@@ -406,20 +406,20 @@ export function OrderEdit() {
   const { formProps, saveButtonProps } = useForm({ resource: "orders", action: "edit" });
 
   return (
-    <Card title="Chinh sua don hang">
+    <Card title="Chinh Edit đơn hàng">
       <Form {...formProps} layout="vertical">
-        <Divider orientation="left">Thong tin khach hang</Divider>
+        <Divider orientation="left">thông tin khách hàng</Divider>
         <Row gutter={16}>
           <Col xs={24} md={8}><Form.Item label="Ten khach" name="customer_name" rules={[{ required: true }]}><Input /></Form.Item></Col>
           <Col xs={24} md={8}><Form.Item label="SDT" name="customer_phone" rules={[{ required: true }]}><Input /></Form.Item></Col>
           <Col xs={24} md={8}><Form.Item label="Email" name="customer_email"><Input /></Form.Item></Col>
         </Row>
         <Row gutter={16}>
-          <Col xs={12} md={4}><Form.Item label="Ngay den" name="date_from"><Input type="date" /></Form.Item></Col>
-          <Col xs={12} md={4}><Form.Item label="Ngay di" name="date_to"><Input type="date" /></Form.Item></Col>
+          <Col xs={12} md={4}><Form.Item label="Day den" name="date_from"><Input type="date" /></Form.Item></Col>
+          <Col xs={12} md={4}><Form.Item label="Day di" name="date_to"><Input type="date" /></Form.Item></Col>
           <Col xs={12} md={4}><Form.Item label="Khach" name="guests"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
           <Col xs={24} md={6}>
-            <Form.Item label="TT thanh toan" name="payment_status">
+            <Form.Item label="TT thanh toán" name="payment_status">
               <Select>
                 <Select.Option value="pending">Chua TT</Select.Option>
                 <Select.Option value="paid">Da TT</Select.Option>
@@ -428,7 +428,7 @@ export function OrderEdit() {
             </Form.Item>
           </Col>
           <Col xs={24} md={6}>
-            <Form.Item label="Trang thai don" name="status">
+            <Form.Item label="trạng thái don" name="status">
               <Select>
                 {Object.entries(STATUS_MAP).map(([v, { label }]) => (
                   <Select.Option key={v} value={v}>{label}</Select.Option>
@@ -437,10 +437,10 @@ export function OrderEdit() {
             </Form.Item>
           </Col>
         </Row>
-        <Form.Item label="Ghi chu noi bo" name="internal_note">
+        <Form.Item label="ghi chú noi bo" name="internal_note">
           <Input.TextArea rows={3} />
         </Form.Item>
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu thay doi</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save thay doi</Button>
       </Form>
     </Card>
   );

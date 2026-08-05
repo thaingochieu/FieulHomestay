@@ -33,7 +33,7 @@ export const authProvider = {
       }
       return { authenticated: true };
     } catch {
-      // Loi mang / cold start -> giu session
+      // Error mang / cold start -> giu session
       return { authenticated: true };
     }
   },

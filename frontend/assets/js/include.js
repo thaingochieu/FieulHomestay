@@ -1,4 +1,4 @@
-// Nap header/footer/chat-widget dung chung tren moi trang (tranh lap markup).
+// Load shared header/footer/chat-widget on all pages (avoid duplicated markup).
 
 async function includeHTML(selector, url) {
   const el = document.querySelector(selector);

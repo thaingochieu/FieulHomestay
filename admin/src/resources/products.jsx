@@ -27,18 +27,18 @@ export function ProductList() {
           : <div style={{ width: 64, height: 42, background: "#f0f0f0", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center" }}><PictureOutlined style={{ color: "#ccc" }} /></div>;
       },
     },
-    { title: "Ten san pham", dataIndex: "name", key: "name", render: v => <b>{v}</b> },
+    { title: "Ten Products", dataIndex: "name", key: "name", render: v => <b>{v}</b> },
     { title: "Gia", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " d" },
     { title: "Ton kho", dataIndex: "stock", key: "stock" },
-    { title: "Hien thi", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
+    { title: "Show", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
     { title: "", key: "actions", render: (_, r) =>
-        <Button size="small" icon={<EditOutlined />} onClick={() => edit("products", r.id)}>Sua</Button> },
+        <Button size="small" icon={<EditOutlined />} onClick={() => edit("products", r.id)}>Edit</Button> },
   ];
 
   return (
     <Card
-      title={<Title level={4} style={{ margin: 0 }}>Quan ly dac san</Title>}
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("products")} style={{ background: "#3B6047" }}>Them san pham</Button>}
+      title={<Title level={4} style={{ margin: 0 }}>Quan ly đặc sản</Title>}
+      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("products")} style={{ background: "#3B6047" }}>Add Products</Button>}
     >
       <Table {...tableProps} columns={columns} rowKey="id" size="middle" />
     </Card>
@@ -48,10 +48,10 @@ export function ProductList() {
 function ProductFormFields() {
   return (
     <>
-      <Divider orientation="left">Thong tin co ban</Divider>
+      <Divider orientation="left">thông tin co ban</Divider>
       <Row gutter={16}>
         <Col xs={24} md={14}>
-          <Form.Item label="Ten san pham" name="name" rules={[{ required: true }]}>
+          <Form.Item label="Ten Products" name="name" rules={[{ required: true }]}>
             <Input placeholder="Vd: Ruou Can Tay Nguyen" />
           </Form.Item>
         </Col>
@@ -68,7 +68,7 @@ function ProductFormFields() {
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
-          <Form.Item label="Hien thi tren web" name="is_visible" valuePropName="checked">
+          <Form.Item label="Show tren web" name="is_visible" valuePropName="checked">
             <Switch />
           </Form.Item>
         </Col>
@@ -77,9 +77,9 @@ function ProductFormFields() {
       <Form.Item name="images">
         <ImageManager />
       </Form.Item>
-      <Divider orientation="left">Mo ta chi tiet</Divider>
+      <Divider orientation="left">Open ta chi tiết</Divider>
       <Form.Item name="description">
-        <HtmlEditor placeholder="Viet mo ta san pham..." />
+        <HtmlEditor placeholder="Viet Open ta Products..." />
       </Form.Item>
     </>
   );
@@ -88,10 +88,10 @@ function ProductFormFields() {
 export function ProductCreate() {
   const { formProps, saveButtonProps } = useForm({ resource: "products", action: "create" });
   return (
-    <Card title="Them san pham moi">
+    <Card title="Add Products moi">
       <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], stock: 100 }}>
         <ProductFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu san pham</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save Products</Button>
       </Form>
     </Card>
   );
@@ -100,10 +100,10 @@ export function ProductCreate() {
 export function ProductEdit() {
   const { formProps, saveButtonProps } = useForm({ resource: "products", action: "edit" });
   return (
-    <Card title="Chinh sua san pham">
+    <Card title="Chinh Edit Products">
       <Form {...formProps} layout="vertical">
         <ProductFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu thay doi</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save thay doi</Button>
       </Form>
     </Card>
   );

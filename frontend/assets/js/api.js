@@ -1,4 +1,4 @@
-// Goi API backend + vai ham dung chung nhieu trang.
+// Call backend API + shared functions used across multiple pages.
 
 const API = {
   async getRooms() { return (await fetch('/api/rooms')).json(); },
@@ -36,8 +36,8 @@ function fmtVND(n) {
   return Number(n || 0).toLocaleString('vi-VN') + 'đ';
 }
 
-// Phuong thuc thanh toan hien thi o cac form dat phong / thanh toan.
-// Khi co cong that, chi can doi nhan hien thi, khong dong cham logic khac.
+// Payment methods displayed in booking/checkout forms.
+// When integrating real gateway, only change display name, do not touch other logic.
 const PAY_METHODS = [
   { v: 'bank', label: 'Chuyển khoản ngân hàng' },
   { v: 'momo', label: 'Ví MoMo' },

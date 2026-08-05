@@ -1,4 +1,4 @@
-// Trang chi tiet phong
+// Trang chi tiết Room
 
 const AMENITY_LABELS = {
   wifi: "📶 WiFi",
@@ -6,7 +6,7 @@ const AMENITY_LABELS = {
   quat_tran: "🌀 Quạt trần",
   nuoc_nong: "🚿 Nước nóng",
   ban_cong: "🌿 Ban công / Hiên",
-  view_ruong: "🌾 View ruộng bậc thang",
+  view_ruong: "🌾 View ruộng bậc Month",
   view_nui: "⛰️ View núi",
   bep_lua: "🔥 Bếp lửa",
   bon_ngam: "🛁 Bồn ngâm gỗ",

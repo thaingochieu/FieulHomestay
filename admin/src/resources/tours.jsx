@@ -27,18 +27,18 @@ export function TourList() {
           : <div style={{ width: 64, height: 42, background: "#f0f0f0", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center" }}><PictureOutlined style={{ color: "#ccc" }} /></div>;
       },
     },
-    { title: "Ten tour", dataIndex: "name", key: "name", render: v => <b>{v}</b> },
+    { title: "Ten Tour", dataIndex: "name", key: "name", render: v => <b>{v}</b> },
     { title: "Gia", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " d" },
     { title: "Thoi gian", dataIndex: "duration", key: "duration" },
-    { title: "Hien thi", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
+    { title: "Show", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
     { title: "", key: "actions", render: (_, r) =>
-        <Button size="small" icon={<EditOutlined />} onClick={() => edit("tours", r.id)}>Sua</Button> },
+        <Button size="small" icon={<EditOutlined />} onClick={() => edit("tours", r.id)}>Edit</Button> },
   ];
 
   return (
     <Card
-      title={<Title level={4} style={{ margin: 0 }}>Quan ly tour</Title>}
-      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("tours")} style={{ background: "#3B6047" }}>Them tour</Button>}
+      title={<Title level={4} style={{ margin: 0 }}>Quan ly Tour</Title>}
+      extra={<Button type="primary" icon={<PlusOutlined />} onClick={() => create("tours")} style={{ background: "#3B6047" }}>Add Tour</Button>}
     >
       <Table {...tableProps} columns={columns} rowKey="id" size="middle" />
     </Card>
@@ -48,10 +48,10 @@ export function TourList() {
 function TourFormFields() {
   return (
     <>
-      <Divider orientation="left">Thong tin co ban</Divider>
+      <Divider orientation="left">thông tin co ban</Divider>
       <Row gutter={16}>
         <Col xs={24} md={14}>
-          <Form.Item label="Ten tour" name="name" rules={[{ required: true }]}>
+          <Form.Item label="Ten Tour" name="name" rules={[{ required: true }]}>
             <Input placeholder="Vd: Tour Kham Pha Ban Lang" />
           </Form.Item>
         </Col>
@@ -64,7 +64,7 @@ function TourFormFields() {
       <Row gutter={16}>
         <Col xs={12} md={8}>
           <Form.Item label="Thoi gian" name="duration">
-            <Input placeholder="Vd: 1 ngay, 4 gio" />
+            <Input placeholder="Vd: 1 Day, 4 gio" />
           </Form.Item>
         </Col>
         <Col xs={12} md={8}>
@@ -73,7 +73,7 @@ function TourFormFields() {
           </Form.Item>
         </Col>
         <Col xs={24} md={8}>
-          <Form.Item label="Hien thi tren web" name="is_visible" valuePropName="checked">
+          <Form.Item label="Show tren web" name="is_visible" valuePropName="checked">
             <Switch />
           </Form.Item>
         </Col>
@@ -82,13 +82,13 @@ function TourFormFields() {
       <Form.Item name="images">
         <ImageManager />
       </Form.Item>
-      <Divider orientation="left">Dich vu / Dac diem</Divider>
+      <Divider orientation="left">dịch vụ / Dac diem</Divider>
       <Form.Item name="amenities">
-        <Select mode="tags" style={{ width: "100%" }} placeholder="Go dich vu roi Enter (Hu dan, Bua trua, Di chuyen...)" tokenSeparators={[","]} />
+        <Select mode="tags" style={{ width: "100%" }} placeholder="Go dịch vụ roi Enter (Hu dan, Bua trua, Di chuyen...)" tokenSeparators={[","]} />
       </Form.Item>
-      <Divider orientation="left">Mo ta chi tiet</Divider>
+      <Divider orientation="left">Open ta chi tiết</Divider>
       <Form.Item name="description">
-        <HtmlEditor placeholder="Viet mo ta tour..." />
+        <HtmlEditor placeholder="Viet Open ta Tour..." />
       </Form.Item>
     </>
   );
@@ -97,10 +97,10 @@ function TourFormFields() {
 export function TourCreate() {
   const { formProps, saveButtonProps } = useForm({ resource: "tours", action: "create" });
   return (
-    <Card title="Them tour moi">
+    <Card title="Add Tour moi">
       <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [] }}>
         <TourFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu tour</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save Tour</Button>
       </Form>
     </Card>
   );
@@ -109,10 +109,10 @@ export function TourCreate() {
 export function TourEdit() {
   const { formProps, saveButtonProps } = useForm({ resource: "tours", action: "edit" });
   return (
-    <Card title="Chinh sua tour">
+    <Card title="Chinh Edit Tour">
       <Form {...formProps} layout="vertical">
         <TourFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Luu thay doi</Button>
+        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Save thay doi</Button>
       </Form>
     </Card>
   );

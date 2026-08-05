@@ -1,4 +1,4 @@
-// Trang danh sach dac san.
+// Trang danh sách đặc sản.
 
 const PRODUCT_ICONS = [
   '<path d="M12 3c-3 3-5 6-5 9a5 5 0 0 0 10 0c0-3-2-6-5-9Z"/><path d="M7 20h10"/>',

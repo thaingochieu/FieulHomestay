@@ -1,4 +1,4 @@
-// Trang chu: nut "Tim phong" o quick-search dieu huong sang rooms.html kem tham so.
+// trang chủ: nut "Tim Room" o quick-search dieu huong sang rooms.html kem tham so.
 document.addEventListener('DOMContentLoaded', () => {
   const btn = document.getElementById('qsSubmit');
   if (!btn) return;

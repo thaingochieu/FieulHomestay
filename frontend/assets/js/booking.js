@@ -1,4 +1,4 @@
-// Modal dat phong / dat tour - dung chung cho rooms.html va tours.html.
+// Booking modal for room/tour - shared for rooms.html and tours.html.
 let currentBookingContext = null; // { type: 'room'|'tour', item: {id,name,price} }
 
 async function initBookingModal() {
@@ -16,14 +16,14 @@ function openBookingModal(type, item) {
   const form = document.getElementById('bookingFormEl');
   form.reset();
 
-  // Neu nguoi dung da tim nhanh o trang chu, dien san ngay/so khach.
+  // If user did quick search on homepage, prefill dates/guests.
   if (window.__qsDefaults) {
     if (window.__qsDefaults.in) form.date_from.value = window.__qsDefaults.in;
     if (window.__qsDefaults.out) form.date_to.value = window.__qsDefaults.out;
   }
 
   buildPayOptions('payOptionsBooking');
-  document.getElementById('bookingTitle').textContent = (type === 'tour' ? 'Đặt tour: ' : 'Đặt phòng: ') + item.name;
+  document.getElementById('bookingTitle').textContent = (type === 'tour' ? 'Đặt Tour: ' : 'Đặt phòng: ') + item.name;
   document.getElementById('bookingSub').textContent =
     type === 'tour'
       ? 'Chúng tôi sẽ liên hệ xác nhận giờ khởi hành trong 30 phút.'

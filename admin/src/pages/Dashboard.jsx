@@ -44,7 +44,7 @@ export function DashboardPage() {
     { title: "Mã đơn", dataIndex: "code", key: "code", render: v => <b style={{ color: "#3B6047" }}>{v}</b> },
     { title: "Khách hàng", dataIndex: "customer_name", key: "name" },
     { title: "Loại", dataIndex: "type", key: "type",
-      render: v => ({ room: "🏠 Phòng", tour: "🧭 Tour", product: "🛍️ Đặc sản" }[v] || v) },
+      render: v => ({ room: "🏠 Phòng", Tour: "🧭 Tour", product: "🛍️ Đặc sản" }[v] || v) },
     { title: "Tổng tiền", dataIndex: "total_amount", key: "total",
       render: v => v?.toLocaleString("vi-VN") + " ₫" },
     { title: "Trạng thái", dataIndex: "status", key: "status",
