@@ -91,6 +91,14 @@ app.post('/api/payments', requireAdmin, paymentsCreate);
 // Serve admin production build
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin', 'dist')));
 
+// SPA fallback cho admin (React Router)
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'admin', 'dist', 'index.html'));
+});
+app.get('/admin/*', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'admin', 'dist', 'index.html'));
+});
+
 // Frontend tinh (HTML/CSS/JS thuan) duoc phuc vu truc tiep tu day.
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
