@@ -1,0 +1,24 @@
+{
+  "name": "fieul-homestay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Website & API cho homestay Nha cua Fieul",
+  "main": "backend/server.js",
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js",
+    "build:admin": "cd admin && npm install && npm run build",
+    "vercel-build": "npm run build:admin && node scripts/copy-static.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.17.4",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3"
+  }
+}

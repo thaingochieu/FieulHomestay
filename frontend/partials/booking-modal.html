@@ -1,0 +1,29 @@
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="bookingModal">
+  <div class="modal-card">
+    <button class="modal-close" onclick="closeBookingModal()">&times;</button>
+    <div id="bookingForm">
+      <h3 id="bookingTitle">Đặt phòng</h3>
+      <p class="sub" id="bookingSub">Điền thông tin, chúng tôi xác nhận qua điện thoại trong 30 phút.</p>
+      <form id="bookingFormEl">
+        <div class="form-2col">
+          <div class="form-row"><label>Ngày đến</label><input type="date" name="date_from" required></div>
+          <div class="form-row"><label>Ngày đi / kết thúc</label><input type="date" name="date_to" required></div>
+        </div>
+        <div class="form-row"><label>Số khách</label>
+          <select name="guests"><option>2 khách</option><option>3 khách</option><option>4 khách</option><option>5-6 khách</option></select>
+        </div>
+        <div class="form-2col">
+          <div class="form-row"><label>Họ và tên</label><input type="text" name="customer_name" placeholder="Nguyễn Văn A" required></div>
+          <div class="form-row"><label>Số điện thoại</label><input type="tel" name="customer_phone" placeholder="09xx xxx xxx" required></div>
+        </div>
+        <div class="form-row">
+          <label>Phương thức thanh toán</label>
+          <div class="pay-options" id="payOptionsBooking"></div>
+        </div>
+        <button class="btn btn-gold btn-full" type="submit">Xác nhận đặt</button>
+      </form>
+    </div>
+    <div id="bookingSuccess" style="display:none;"></div>
+  </div>
+</div>
