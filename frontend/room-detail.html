@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chi tiết phòng — Nhà của Fieul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div id="room-detail-root">
+  <div class="wrap" style="padding-top:60px;padding-bottom:60px;">
+    <p class="cart-empty">Đang tải thông tin phòng...</p>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<div id="chat-widget"></div>
+<div id="booking-modal-container"></div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" style="display:none">
+  <button class="lightbox-close" onclick="closeLightbox()" aria-label="Đóng">✕</button>
+  <button class="lightbox-prev" onclick="lightboxNav(-1)" aria-label="Trước">‹</button>
+  <button class="lightbox-next" onclick="lightboxNav(1)" aria-label="Sau">›</button>
+  <div class="lightbox-wrap">
+    <img id="lightbox-img" src="" alt="Ảnh phòng" />
+    <p id="lightbox-caption"></p>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/cart.js"></script>
+<script src="assets/js/include.js"></script>
+<script src="assets/js/booking.js"></script>
+<script src="assets/js/room-detail.js"></script>
+</body>
+</html>

@@ -87,6 +87,14 @@ export async function initDb() {
     SCHEMA_STATEMENTS.map(sql => ({ sql, args: [] })),
     'write'
   );
+  // Migration: them cot moi neu chua co (bat loi neu da ton tai)
+  const migrations = [
+    'ALTER TABLE rooms ADD COLUMN images TEXT DEFAULT \'[]\'',
+    'ALTER TABLE rooms ADD COLUMN amenities TEXT DEFAULT \'[]\'',
+  ];
+  for (const sql of migrations) {
+    try { await db.execute({ sql, args: [] }); } catch { /* column da ton tai */ }
+  }
   await seedIfEmpty();
   initialized = true;
 }
