@@ -84,6 +84,8 @@ function HtmlEditor({ value = "", onChange }) {
 function ImageManager({ value, onChange }) {
   const [newUrl, setNewUrl] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef(null);
   const list = Array.isArray(value) ? value : [];
 
   const addUrl = (url) => {
@@ -93,9 +95,31 @@ function ImageManager({ value, onChange }) {
   };
 
   const addFromInput = () => {
-    // Ho tro nhieu URL, moi dong 1 URL
     newUrl.split(/\n|,/).forEach(u => addUrl(u));
     setNewUrl("");
+  };
+
+  const uploadFiles = async (files) => {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      Array.from(files).forEach(f => formData.append("files", f));
+      const token = localStorage.getItem("token");
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
+      });
+      if (!res.ok) throw new Error("Upload thất bại");
+      const { urls } = await res.json();
+      const cur = Array.isArray(value) ? value : [];
+      onChange([...cur, ...urls]);
+    } catch (err) {
+      alert("Upload lỗi: " + err.message);
+    } finally {
+      setUploading(false);
+    }
   };
 
   const remove = (i) => onChange(list.filter((_, idx) => idx !== i));
@@ -110,12 +134,28 @@ function ImageManager({ value, onChange }) {
   const handleDrop = (e) => {
     e.preventDefault();
     setDragging(false);
+    // Thu thu file anh
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      const imageFiles = Array.from(e.dataTransfer.files).filter(f => f.type.startsWith("image/"));
+      if (imageFiles.length > 0) { uploadFiles(imageFiles); return; }
+    }
+    // Fallback: URL text
     const text = e.dataTransfer.getData("text/plain") || e.dataTransfer.getData("text/uri-list");
     if (text) text.split(/\n/).forEach(u => addUrl(u));
   };
 
   return (
     <div>
+      {/* Hidden file input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        multiple
+        style={{ display: "none" }}
+        onChange={e => { uploadFiles(e.target.files); e.target.value = ""; }}
+      />
+
       {/* URL Input */}
       <Space.Compact style={{ width: "100%", marginBottom: 8 }}>
         <Input.TextArea
@@ -135,20 +175,27 @@ function ImageManager({ value, onChange }) {
         </Button>
       </Space.Compact>
 
-      {/* Drop zone */}
+      {/* Drop zone: click to upload + drag-drop files */}
       <div
+        onClick={() => fileInputRef.current?.click()}
         onDragOver={e => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         style={{
-          border: `2px dashed ${dragging ? "#3B6047" : "#d9d9d9"}`,
-          borderRadius: 8, padding: "12px", marginBottom: 16,
-          textAlign: "center", color: dragging ? "#3B6047" : "#aaa",
-          fontSize: 13, background: dragging ? "rgba(59,96,71,0.04)" : "transparent",
-          transition: "all .2s",
+          border: `2px dashed ${dragging ? "#3B6047" : uploading ? "#faad14" : "#4096ff"}`,
+          borderRadius: 8, padding: "20px 12px", marginBottom: 16,
+          textAlign: "center", color: dragging ? "#3B6047" : uploading ? "#faad14" : "#4096ff",
+          fontSize: 13, background: dragging ? "rgba(59,96,71,0.04)" : uploading ? "rgba(250,173,20,0.04)" : "rgba(64,150,255,0.02)",
+          transition: "all .2s", cursor: "pointer",
         }}
       >
-        {dragging ? "Thả URL ảnh vào đây" : "Kéo thả URL ảnh vào đây"}
+        <div style={{ fontSize: 28, marginBottom: 6 }}>🖼️</div>
+        {uploading
+          ? "⏳ Đang upload ảnh..."
+          : dragging
+          ? "📂 Thả ảnh vào đây"
+          : <><b>Click để chọn ảnh</b> hoặc kéo thả file ảnh từ máy tính<br /><span style={{ fontSize: 11, color: "#aaa" }}>Hỗ trợ JPG, PNG, WebP — tối đa 8MB mỗi file</span></>
+        }
       </div>
 
       {list.length === 0 && (

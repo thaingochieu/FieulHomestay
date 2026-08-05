@@ -8,3 +8,5 @@ admin/node_modules/
 admin/dist/
 public/
 local.sqlite
+backend/uploads/*
+!backend/uploads/.gitkeep

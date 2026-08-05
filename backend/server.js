@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { initDb } from './db/init.js';
 import authRouter from './routes/auth.js';
+import { upload as multerUpload, UPLOAD_DIR } from './middleware/upload.js';
 import { publicList as roomsPublicList, publicGet as roomsPublicGet, create as roomsCreate, update as roomsUpdate, deleteRoom as roomsDelete } from './routes/rooms.js';
 import { publicList as toursPublicList, publicGet as toursPublicGet, create as toursCreate, update as toursUpdate, deleteTour as toursDelete } from './routes/tours.js';
 import { publicList as productsPublicList, publicGet as productsPublicGet, create as productsCreate, update as productsUpdate, deleteProduct as productsDelete } from './routes/products.js';
@@ -88,6 +89,16 @@ app.put('/api/orders/:id/status', requireAdmin, ordersUpdateStatus);
 app.post('/api/payments', requireAdmin, paymentsCreate);
 
 // --- Static files ---
+// Serve uploaded images
+app.use('/uploads', express.static(UPLOAD_DIR));
+
+// Upload endpoint (admin only)
+app.post('/api/upload', requireAdmin, multerUpload.array('files', 20), (req, res) => {
+  if (!req.files || req.files.length === 0) return res.status(400).json({ error: 'Không có file nào được gửi lên' });
+  const urls = req.files.map(f => `/uploads/${f.filename}`);
+  res.json({ urls });
+});
+
 // Serve admin production build
 app.use('/admin', express.static(path.join(__dirname, '..', 'admin', 'dist')));
 
