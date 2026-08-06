@@ -12,6 +12,7 @@ import {
 import PageHeader from "../components/PageHeader";
 import FormSection from "../components/FormSection";
 import FormActionsBar from "../components/FormActionsBar";
+import NumberInput from "../components/NumberInput";
 
 const { Title, Text } = Typography;
 
@@ -393,7 +394,11 @@ export function OrderCreate() {
                 </Col>
                 <Col xs={12} md={5}><Form.Item label="Ngày đến" name="date_from"><Input type="date" /></Form.Item></Col>
                 <Col xs={12} md={5}><Form.Item label="Ngày đi" name="date_to"><Input type="date" /></Form.Item></Col>
-                <Col xs={12} md={6}><Form.Item label="Số khách" name="guests"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+                <Col xs={12} md={6}>
+                  <Form.Item label="Số khách" name="guests">
+                    <NumberInput suffix="người" min={1} placeholder="2" />
+                  </Form.Item>
+                </Col>
               </Row>
             </FormSection>
 
@@ -460,7 +465,11 @@ export function OrderEdit() {
               <Row gutter={16}>
                 <Col xs={12} md={8}><Form.Item label="Ngày đến" name="date_from"><Input type="date" /></Form.Item></Col>
                 <Col xs={12} md={8}><Form.Item label="Ngày đi" name="date_to"><Input type="date" /></Form.Item></Col>
-                <Col xs={24} md={8}><Form.Item label="Số khách" name="guests"><InputNumber min={1} style={{ width: "100%" }} /></Form.Item></Col>
+                <Col xs={24} md={8}>
+                  <Form.Item label="Số khách" name="guests">
+                    <NumberInput suffix="người" min={1} placeholder="2" />
+                  </Form.Item>
+                </Col>
               </Row>
             </FormSection>
 

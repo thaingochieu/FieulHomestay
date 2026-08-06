@@ -1,16 +1,18 @@
+import { useState, useEffect } from "react";
 import { useTable, useForm } from "@refinedev/antd";
-import { useNavigation } from "@refinedev/core";
+import { useNavigation, useDelete } from "@refinedev/core";
 import {
-  Table, Button, Form, Input, InputNumber, Switch, Card, Typography,
-  Image, Tag, Row, Col, Select, Space,
+  Table, Button, Form, Input, Switch, Card, Typography,
+  Image, Tag, Row, Col, Select, Space, Popconfirm,
 } from "antd";
 import {
-  EditOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
-  AppstoreOutlined, FileTextOutlined, EyeOutlined, BulbOutlined,
+  EditOutlined, DeleteOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
+  AppstoreOutlined, FileTextOutlined, EyeOutlined, BulbOutlined, StarOutlined,
 } from "@ant-design/icons";
 import ImageManager from "../components/ImageManager";
 import HtmlEditor from "../components/HtmlEditor";
 import PriceInput from "../components/PriceInput";
+import NumberInput from "../components/NumberInput";
 import PageHeader from "../components/PageHeader";
 import FormSection from "../components/FormSection";
 import FormActionsBar from "../components/FormActionsBar";
@@ -18,8 +20,9 @@ import FormActionsBar from "../components/FormActionsBar";
 const { Title, Text } = Typography;
 
 export function RoomList() {
-  const { tableProps } = useTable({ resource: "rooms", syncWithLocation: true });
+  const { tableProps, tableQueryResult } = useTable({ resource: "rooms", syncWithLocation: true });
   const { create, edit } = useNavigation();
+  const { mutate: deleteRoom } = useDelete();
 
   const columns = [
     { title: "ID", dataIndex: "id", key: "id", width: 60,
@@ -39,8 +42,22 @@ export function RoomList() {
     { title: "Giá", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " ₫" },
     { title: "Sức chứa", dataIndex: "capacity", key: "capacity" },
     { title: "Hiển thị", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
-    { title: "", key: "actions", width: 90, render: (_, r) =>
-        <Button size="small" icon={<EditOutlined />} onClick={() => edit("rooms", r.id)}>Sửa</Button> },
+    {
+      title: "", key: "actions", width: 130,
+      render: (_, r) => (
+        <Space size={6}>
+          <Button size="small" icon={<EditOutlined />} onClick={() => edit("rooms", r.id)}>Sửa</Button>
+          <Popconfirm
+            title={`Xóa phòng "${r.name}"?`}
+            description="Phòng sẽ bị gỡ khỏi website ngay lập tức."
+            okText="Xóa" cancelText="Hủy" okButtonProps={{ danger: true }}
+            onConfirm={() => deleteRoom({ resource: "rooms", id: r.id }, { onSuccess: () => tableQueryResult.refetch() })}
+          >
+            <Button size="small" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </Space>
+      ),
+    },
   ];
 
   return (
@@ -54,6 +71,20 @@ export function RoomList() {
 }
 
 function RoomFormFields() {
+  const [tagOptions, setTagOptions] = useState([]);
+
+  // Nạp toàn bộ "đặc điểm nổi bật" đã dùng ở các phòng khác để gợi ý tái sử dụng
+  useEffect(() => {
+    fetch("/api/rooms")
+      .then(r => r.json())
+      .then(rooms => {
+        const all = (Array.isArray(rooms) ? rooms : []).flatMap(r => r.tags || []);
+        const unique = Array.from(new Set(all)).sort((a, b) => a.localeCompare(b, "vi"));
+        setTagOptions(unique.map(t => ({ value: t, label: t })));
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <Row gutter={24}>
       <Col xs={24} lg={16}>
@@ -75,19 +106,14 @@ function RoomFormFields() {
             </Col>
           </Row>
           <Row gutter={16}>
-            <Col xs={12} md={8}>
+            <Col xs={12} md={12}>
               <Form.Item label="Người lớn" name="adults">
-                <InputNumber min={1} max={20} style={{ width: "100%" }} placeholder="2" />
+                <NumberInput suffix="người" min={1} max={20} placeholder="2" />
               </Form.Item>
             </Col>
-            <Col xs={12} md={8}>
+            <Col xs={12} md={12}>
               <Form.Item label="Trẻ em" name="children">
-                <InputNumber min={0} max={10} style={{ width: "100%" }} placeholder="0" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={8}>
-              <Form.Item label="Đặc điểm nổi bật" name="tags" tooltip="Hiện dưới dạng tag nhỏ trên thẻ phòng">
-                <Select mode="tags" style={{ width: "100%" }} placeholder="View núi, Bếp lửa..." />
+                <NumberInput suffix="người" min={0} max={10} placeholder="0" />
               </Form.Item>
             </Col>
           </Row>
@@ -141,6 +167,23 @@ function RoomFormFields() {
           </div>
         </Card>
 
+        <FormSection
+          icon={<StarOutlined />}
+          title="Đặc điểm nổi bật"
+          description="Chọn từ tag đã dùng ở phòng khác, hoặc gõ để thêm tag mới"
+        >
+          <Form.Item name="tags" style={{ marginBottom: 0 }}>
+            <Select
+              mode="tags"
+              style={{ width: "100%" }}
+              placeholder="Vd: View núi, Bếp lửa..."
+              options={tagOptions}
+              tokenSeparators={[","]}
+              filterOption={(input, opt) => (opt?.value || "").toLowerCase().includes(input.toLowerCase())}
+            />
+          </Form.Item>
+        </FormSection>
+
         <Card style={{ background: "#FBF8F0", border: "1px solid #F1EAD6" }} styles={{ body: { padding: 20 } }}>
           <Space align="start" size={10}>
             <BulbOutlined style={{ color: "#D9A441", fontSize: 16, marginTop: 2 }} />
@@ -149,7 +192,7 @@ function RoomFormFields() {
               <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12.5, color: "#6b6f76" }}>
                 <li>Dùng 4–5 ảnh rõ nét, đủ sáng cho mỗi phòng.</li>
                 <li>Mô tả nên nêu view, hướng nắng và cách bố trí giường.</li>
-                <li>Đặc điểm nổi bật nên ngắn gọn (2–3 từ mỗi tag).</li>
+                <li>Đặc điểm nổi bật nên tái dùng tag có sẵn để đồng bộ giữa các phòng.</li>
               </ul>
             </div>
           </Space>
@@ -169,7 +212,7 @@ export function RoomCreate() {
         subtitle="Tạo một phòng để hiển thị trên trang đặt phòng"
         onBack={() => list("rooms")}
       />
-      <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [], adults: 2, children: 0 }}>
+      <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [], tags: [], adults: 2, children: 0 }}>
         <RoomFormFields />
         <div style={{ marginTop: 4 }}>
           <FormActionsBar onCancel={() => list("rooms")} saveText="Lưu phòng" saveButtonProps={saveButtonProps} />

@@ -1,11 +1,11 @@
 import { useTable, useForm } from "@refinedev/antd";
-import { useNavigation } from "@refinedev/core";
+import { useNavigation, useDelete } from "@refinedev/core";
 import {
   Table, Button, Form, Input, InputNumber, Switch, Card, Typography,
-  Image, Tag, Row, Col, Space,
+  Image, Tag, Row, Col, Space, Popconfirm,
 } from "antd";
 import {
-  EditOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
+  EditOutlined, DeleteOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
   FileTextOutlined, EyeOutlined, BulbOutlined,
 } from "@ant-design/icons";
 import ImageManager from "../components/ImageManager";
@@ -18,8 +18,9 @@ import FormActionsBar from "../components/FormActionsBar";
 const { Title, Text } = Typography;
 
 export function ProductList() {
-  const { tableProps } = useTable({ resource: "products", syncWithLocation: true });
+  const { tableProps, tableQueryResult } = useTable({ resource: "products", syncWithLocation: true });
   const { create, edit } = useNavigation();
+  const { mutate: deleteProduct } = useDelete();
 
   const columns = [
     { title: "ID", dataIndex: "id", key: "id", width: 70,
@@ -37,8 +38,22 @@ export function ProductList() {
     { title: "Giá", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " ₫" },
     { title: "Tồn kho", dataIndex: "stock", key: "stock" },
     { title: "Hiển thị", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
-    { title: "", key: "actions", width: 90, render: (_, r) =>
-        <Button size="small" icon={<EditOutlined />} onClick={() => edit("products", r.id)}>Sửa</Button> },
+    {
+      title: "", key: "actions", width: 130,
+      render: (_, r) => (
+        <Space size={6}>
+          <Button size="small" icon={<EditOutlined />} onClick={() => edit("products", r.id)}>Sửa</Button>
+          <Popconfirm
+            title={`Xóa đặc sản "${r.name}"?`}
+            description="Sản phẩm sẽ bị gỡ khỏi cửa hàng ngay lập tức."
+            okText="Xóa" cancelText="Hủy" okButtonProps={{ danger: true }}
+            onConfirm={() => deleteProduct({ resource: "products", id: r.id }, { onSuccess: () => tableQueryResult.refetch() })}
+          >
+            <Button size="small" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </Space>
+      ),
+    },
   ];
 
   return (

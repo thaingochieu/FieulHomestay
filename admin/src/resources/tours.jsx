@@ -1,25 +1,34 @@
 import { useTable, useForm } from "@refinedev/antd";
-import { useNavigation } from "@refinedev/core";
+import { useNavigation, useDelete } from "@refinedev/core";
 import {
-  Table, Button, Form, Input, InputNumber, Switch, Card, Typography,
-  Image, Tag, Row, Col, Select, Space,
+  Table, Button, Form, Input, Switch, Card, Typography,
+  Image, Tag, Row, Col, Select, Space, Popconfirm,
 } from "antd";
 import {
-  EditOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
+  EditOutlined, DeleteOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
   AppstoreOutlined, FileTextOutlined, EyeOutlined, BulbOutlined,
 } from "@ant-design/icons";
 import ImageManager from "../components/ImageManager";
 import HtmlEditor from "../components/HtmlEditor";
 import PriceInput from "../components/PriceInput";
+import NumberInput from "../components/NumberInput";
 import PageHeader from "../components/PageHeader";
 import FormSection from "../components/FormSection";
 import FormActionsBar from "../components/FormActionsBar";
 
 const { Title, Text } = Typography;
 
+// Trích số giờ từ chuỗi thời lượng cũ (vd: "2 giờ tối" -> 2). Không tìm thấy số -> undefined.
+function parseDurationHours(str) {
+  if (str == null) return undefined;
+  const m = String(str).match(/\d+(\.\d+)?/);
+  return m ? Number(m[0]) : undefined;
+}
+
 export function TourList() {
-  const { tableProps } = useTable({ resource: "tours", syncWithLocation: true });
+  const { tableProps, tableQueryResult } = useTable({ resource: "tours", syncWithLocation: true });
   const { create, edit } = useNavigation();
+  const { mutate: deleteTour } = useDelete();
 
   const columns = [
     { title: "ID", dataIndex: "id", key: "id", width: 70,
@@ -37,8 +46,22 @@ export function TourList() {
     { title: "Giá", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " ₫" },
     { title: "Thời gian", dataIndex: "duration", key: "duration" },
     { title: "Hiển thị", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
-    { title: "", key: "actions", width: 90, render: (_, r) =>
-        <Button size="small" icon={<EditOutlined />} onClick={() => edit("tours", r.id)}>Sửa</Button> },
+    {
+      title: "", key: "actions", width: 130,
+      render: (_, r) => (
+        <Space size={6}>
+          <Button size="small" icon={<EditOutlined />} onClick={() => edit("tours", r.id)}>Sửa</Button>
+          <Popconfirm
+            title={`Xóa Tour "${r.name}"?`}
+            description="Tour sẽ bị gỡ khỏi website ngay lập tức."
+            okText="Xóa" cancelText="Hủy" okButtonProps={{ danger: true }}
+            onConfirm={() => deleteTour({ resource: "tours", id: r.id }, { onSuccess: () => tableQueryResult.refetch() })}
+          >
+            <Button size="small" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        </Space>
+      ),
+    },
   ];
 
   return (
@@ -74,13 +97,18 @@ function TourFormFields() {
           </Row>
           <Row gutter={16}>
             <Col xs={12} md={12}>
-              <Form.Item label="Thời gian" name="duration">
-                <Input placeholder="Vd: 1 ngày, 4 giờ" />
+              <Form.Item
+                label="Thời gian"
+                name="duration"
+                tooltip="Số giờ diễn ra Tour, vd: 4 cho nửa ngày, 8 cho cả ngày"
+                getValueProps={(v) => ({ value: typeof v === "string" ? parseDurationHours(v) : v })}
+              >
+                <NumberInput suffix="giờ" min={0} allowDecimal placeholder="Vd: 4" />
               </Form.Item>
             </Col>
             <Col xs={12} md={12}>
               <Form.Item label="Số người tối đa" name="max_guests">
-                <InputNumber min={1} max={100} style={{ width: "100%" }} placeholder="10" />
+                <NumberInput suffix="người" min={1} max={100} placeholder="10" />
               </Form.Item>
             </Col>
           </Row>
@@ -155,6 +183,12 @@ function TourFormFields() {
 export function TourCreate() {
   const { formProps, saveButtonProps } = useForm({ resource: "tours", action: "create" });
   const { list } = useNavigation();
+
+  const onFinish = (values) => {
+    const { duration, ...rest } = values;
+    return formProps.onFinish?.({ ...rest, duration: duration != null ? `${duration} giờ` : "" });
+  };
+
   return (
     <>
       <PageHeader
@@ -162,7 +196,7 @@ export function TourCreate() {
         subtitle="Tạo một Tour trải nghiệm để khách đặt lịch"
         onBack={() => list("tours")}
       />
-      <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [] }}>
+      <Form {...formProps} onFinish={onFinish} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [] }}>
         <TourFormFields />
         <div style={{ marginTop: 4 }}>
           <FormActionsBar onCancel={() => list("tours")} saveText="Lưu Tour" saveButtonProps={saveButtonProps} />
@@ -175,15 +209,21 @@ export function TourCreate() {
 export function TourEdit() {
   const { formProps, saveButtonProps, query } = useForm({ resource: "tours", action: "edit" });
   const { list } = useNavigation();
-  const tourName = query?.data?.data?.name;
+  const tour = query?.data?.data;
+
+  const onFinish = (values) => {
+    const { duration, ...rest } = values;
+    return formProps.onFinish?.({ ...rest, duration: duration != null ? `${duration} giờ` : "" });
+  };
+
   return (
     <>
       <PageHeader
         title="Chỉnh sửa Tour"
-        subtitle={tourName ? `Đang sửa: ${tourName}` : "Cập nhật thông tin Tour"}
+        subtitle={tour?.name ? `Đang sửa: ${tour.name}` : "Cập nhật thông tin Tour"}
         onBack={() => list("tours")}
       />
-      <Form {...formProps} layout="vertical">
+      <Form {...formProps} onFinish={onFinish} layout="vertical">
         <TourFormFields />
         <div style={{ marginTop: 4 }}>
           <FormActionsBar onCancel={() => list("tours")} saveText="Lưu thay đổi" saveButtonProps={saveButtonProps} />

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigation } from "@refinedev/core";
 import { Row, Col, Card, Statistic, Table, Tag, Typography, Spin } from "antd";
 import { ShoppingCartOutlined, BankOutlined, CompassOutlined, ShopOutlined } from "@ant-design/icons";
 
@@ -14,6 +15,7 @@ async function apiFetch(path) {
 }
 
 export function DashboardPage() {
+  const { show } = useNavigation();
   const [orders, setOrders] = useState([]);
   const [rooms, setRooms] = useState([]);
   const [tours, setTours] = useState([]);
@@ -89,7 +91,14 @@ export function DashboardPage() {
         </Col>
       </Row>
       <Card title="Đơn hàng gần đây">
-        <Table dataSource={recentOrders} columns={columns} rowKey="id" pagination={false} size="small" />
+        <Table
+          dataSource={recentOrders}
+          columns={columns}
+          rowKey="id"
+          pagination={false}
+          size="small"
+          onRow={(r) => ({ onClick: () => show("orders", r.id), style: { cursor: "pointer" } })}
+        />
       </Card>
     </div>
   );
