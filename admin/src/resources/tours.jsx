@@ -2,14 +2,20 @@ import { useTable, useForm } from "@refinedev/antd";
 import { useNavigation } from "@refinedev/core";
 import {
   Table, Button, Form, Input, InputNumber, Switch, Card, Typography,
-  Image, Tag, Row, Col, Divider, Select,
+  Image, Tag, Row, Col, Select, Space,
 } from "antd";
-import { EditOutlined, PlusOutlined, PictureOutlined } from "@ant-design/icons";
+import {
+  EditOutlined, PlusOutlined, PictureOutlined, InfoCircleOutlined,
+  AppstoreOutlined, FileTextOutlined, EyeOutlined, BulbOutlined,
+} from "@ant-design/icons";
 import ImageManager from "../components/ImageManager";
 import HtmlEditor from "../components/HtmlEditor";
 import PriceInput from "../components/PriceInput";
+import PageHeader from "../components/PageHeader";
+import FormSection from "../components/FormSection";
+import FormActionsBar from "../components/FormActionsBar";
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
 
 export function TourList() {
   const { tableProps } = useTable({ resource: "tours", syncWithLocation: true });
@@ -31,7 +37,7 @@ export function TourList() {
     { title: "Giá", dataIndex: "price", key: "price", render: v => v?.toLocaleString("vi-VN") + " ₫" },
     { title: "Thời gian", dataIndex: "duration", key: "duration" },
     { title: "Hiển thị", dataIndex: "is_visible", key: "is_visible", render: v => <Switch checked={!!v} disabled size="small" /> },
-    { title: "", key: "actions", render: (_, r) =>
+    { title: "", key: "actions", width: 90, render: (_, r) =>
         <Button size="small" icon={<EditOutlined />} onClick={() => edit("tours", r.id)}>Sửa</Button> },
   ];
 
@@ -47,73 +53,142 @@ export function TourList() {
 
 function TourFormFields() {
   return (
-    <>
-      <Divider orientation="left">Thông tin cơ bản</Divider>
-      <Row gutter={16}>
-        <Col xs={24} md={14}>
-          <Form.Item label="Tên Tour" name="name" rules={[{ required: true }]}>
-            <Input placeholder="Vd: Tour Khám Phá Bản Làng" />
+    <Row gutter={24}>
+      <Col xs={24} lg={16}>
+        <FormSection
+          icon={<InfoCircleOutlined />}
+          title="Thông tin cơ bản"
+          description="Tên, giá và thời lượng của Tour"
+        >
+          <Row gutter={16}>
+            <Col xs={24} md={14}>
+              <Form.Item label="Tên Tour" name="name" rules={[{ required: true, message: "Nhập tên Tour" }]}>
+                <Input placeholder="Vd: Tour Khám Phá Bản Làng" />
+              </Form.Item>
+            </Col>
+            <Col xs={24} md={10}>
+              <Form.Item label="Giá / người (VND)" name="price" rules={[{ required: true, message: "Nhập giá Tour" }]}>
+                <PriceInput style={{ width: "100%" }} />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Row gutter={16}>
+            <Col xs={12} md={12}>
+              <Form.Item label="Thời gian" name="duration">
+                <Input placeholder="Vd: 1 ngày, 4 giờ" />
+              </Form.Item>
+            </Col>
+            <Col xs={12} md={12}>
+              <Form.Item label="Số người tối đa" name="max_guests">
+                <InputNumber min={1} max={100} style={{ width: "100%" }} placeholder="10" />
+              </Form.Item>
+            </Col>
+          </Row>
+        </FormSection>
+
+        <FormSection
+          icon={<PictureOutlined />}
+          title="Thư viện ảnh"
+          description="Ảnh đầu tiên sẽ là ảnh bìa hiển thị trong danh sách Tour"
+        >
+          <Form.Item name="images" style={{ marginBottom: 0 }}>
+            <ImageManager />
           </Form.Item>
-        </Col>
-        <Col xs={24} md={10}>
-          <Form.Item label="Giá / người (VND)" name="price" rules={[{ required: true }]}>
-            <PriceInput style={{ width: "100%" }} />
+        </FormSection>
+
+        <FormSection
+          icon={<AppstoreOutlined />}
+          title="Dịch vụ / Đặc điểm"
+          description="Những gì đi kèm trong Tour, hiển thị dạng danh sách"
+        >
+          <Form.Item name="amenities" style={{ marginBottom: 0 }}>
+            <Select mode="tags" style={{ width: "100%" }} placeholder="Gõ dịch vụ rồi Enter (Hướng dẫn, Bữa trưa, Di chuyển...)" tokenSeparators={[","]} />
           </Form.Item>
-        </Col>
-      </Row>
-      <Row gutter={16}>
-        <Col xs={12} md={8}>
-          <Form.Item label="Thời gian" name="duration">
-            <Input placeholder="Vd: 1 ngày, 4 giờ" />
+        </FormSection>
+
+        <FormSection
+          icon={<FileTextOutlined />}
+          title="Mô tả chi tiết"
+          description="Nội dung hiển thị ở trang chi tiết Tour"
+          style={{ marginBottom: 0 }}
+        >
+          <Form.Item name="description" style={{ marginBottom: 0 }}>
+            <HtmlEditor placeholder="Viết mô tả Tour..." />
           </Form.Item>
-        </Col>
-        <Col xs={12} md={8}>
-          <Form.Item label="Số người tối đa" name="max_guests">
-            <InputNumber min={1} max={100} style={{ width: "100%" }} placeholder="10" />
-          </Form.Item>
-        </Col>
-        <Col xs={24} md={8}>
-          <Form.Item label="Hiển thị trên web" name="is_visible" valuePropName="checked">
-            <Switch />
-          </Form.Item>
-        </Col>
-      </Row>
-      <Divider orientation="left">Thư viện ảnh</Divider>
-      <Form.Item name="images">
-        <ImageManager />
-      </Form.Item>
-      <Divider orientation="left">Dịch vụ / Đặc điểm</Divider>
-      <Form.Item name="amenities">
-        <Select mode="tags" style={{ width: "100%" }} placeholder="Gõ dịch vụ rồi Enter (Hướng dẫn, Bữa trưa, Di chuyển...)" tokenSeparators={[","]} />
-      </Form.Item>
-      <Divider orientation="left">Mô tả chi tiết</Divider>
-      <Form.Item name="description">
-        <HtmlEditor placeholder="Viết mô tả Tour..." />
-      </Form.Item>
-    </>
+        </FormSection>
+      </Col>
+
+      <Col xs={24} lg={8}>
+        <Card style={{ marginBottom: 20 }} styles={{ body: { padding: 20 } }}>
+          <Space align="center" size={10} style={{ marginBottom: 4 }}>
+            <EyeOutlined style={{ color: "#3B6047" }} />
+            <Text strong>Hiển thị trên web</Text>
+          </Space>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
+            <Text type="secondary" style={{ fontSize: 12.5, maxWidth: 190 }}>
+              Bật để Tour xuất hiện công khai trên trang Tour
+            </Text>
+            <Form.Item name="is_visible" valuePropName="checked" style={{ marginBottom: 0 }}>
+              <Switch />
+            </Form.Item>
+          </div>
+        </Card>
+
+        <Card style={{ background: "#FBF8F0", border: "1px solid #F1EAD6" }} styles={{ body: { padding: 20 } }}>
+          <Space align="start" size={10}>
+            <BulbOutlined style={{ color: "#D9A441", fontSize: 16, marginTop: 2 }} />
+            <div>
+              <Text strong style={{ fontSize: 13 }}>Mẹo trình bày Tour</Text>
+              <ul style={{ margin: "8px 0 0", paddingLeft: 18, fontSize: 12.5, color: "#6b6f76" }}>
+                <li>Nêu rõ điểm đến, hoạt động chính và mốc thời gian.</li>
+                <li>Ghi rõ những gì đã bao gồm (ăn uống, di chuyển...).</li>
+                <li>Số người tối đa giúp khách ước lượng độ riêng tư.</li>
+              </ul>
+            </div>
+          </Space>
+        </Card>
+      </Col>
+    </Row>
   );
 }
 
 export function TourCreate() {
   const { formProps, saveButtonProps } = useForm({ resource: "tours", action: "create" });
+  const { list } = useNavigation();
   return (
-    <Card title="Thêm Tour mới">
+    <>
+      <PageHeader
+        title="Thêm Tour mới"
+        subtitle="Tạo một Tour trải nghiệm để khách đặt lịch"
+        onBack={() => list("tours")}
+      />
       <Form {...formProps} layout="vertical" initialValues={{ is_visible: true, images: [], amenities: [] }}>
         <TourFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Lưu Tour</Button>
+        <div style={{ marginTop: 4 }}>
+          <FormActionsBar onCancel={() => list("tours")} saveText="Lưu Tour" saveButtonProps={saveButtonProps} />
+        </div>
       </Form>
-    </Card>
+    </>
   );
 }
 
 export function TourEdit() {
-  const { formProps, saveButtonProps } = useForm({ resource: "tours", action: "edit" });
+  const { formProps, saveButtonProps, query } = useForm({ resource: "tours", action: "edit" });
+  const { list } = useNavigation();
+  const tourName = query?.data?.data?.name;
   return (
-    <Card title="Chỉnh sửa Tour">
+    <>
+      <PageHeader
+        title="Chỉnh sửa Tour"
+        subtitle={tourName ? `Đang sửa: ${tourName}` : "Cập nhật thông tin Tour"}
+        onBack={() => list("tours")}
+      />
       <Form {...formProps} layout="vertical">
         <TourFormFields />
-        <Button type="primary" {...saveButtonProps} style={{ background: "#3B6047" }}>Lưu thay đổi</Button>
+        <div style={{ marginTop: 4 }}>
+          <FormActionsBar onCancel={() => list("tours")} saveText="Lưu thay đổi" saveButtonProps={saveButtonProps} />
+        </div>
       </Form>
-    </Card>
+    </>
   );
 }
